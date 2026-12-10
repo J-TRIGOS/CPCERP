@@ -585,11 +585,47 @@ Public Class FormDocuRef
                             If lvbusqueda1.Items(i).Checked = True Then
                                 dt = SOLMATERIALESBL.getListdgv1(lvbusqueda1.Items(i).SubItems(0).Text, lvbusqueda1.Items(i).SubItems(2).Text, lvbusqueda1.Items(i).SubItems(3).Text, lvbusqueda1.Items(i).SubItems(4).Text)
                                 For Each row As DataRow In dt.Rows
-                                    For l = 0 To FormMantGuiaAlmacen.dgvt_doc.Rows.Count - 1
-                                        If FormMantGuiaAlmacen.dgvt_doc.Rows(l).Cells("ART_COD").Value = IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")) Then
-                                            s = s + 1
+
+                                    Dim esS23 As Boolean = FormMantGuiaAlmacen.txtt_movinv.Text = "S23"
+                                    Dim claveLinea As String = ""
+
+                                    If esS23 Then
+                                        Dim numOpMarcada As String = lvbusqueda1.Items(i).SubItems(8).Text.Trim()
+                                        Dim tipoOp As String = Convert.ToString(row("T_DOC_REF1")).Trim()
+                                        Dim serieOp As String = Convert.ToString(row("SER_DOC_REF1")).Trim()
+                                        Dim numeroOp As String = Convert.ToString(row("NRO_DOC_REF1")).Trim()
+
+                                        If tipoOp <> "OPRD" OrElse serieOp & "-" & numeroOp <> numOpMarcada Then
+                                            Continue For
                                         End If
-                                    Next
+
+                                        claveLinea = String.Join("|", {
+        Convert.ToString(row("T_DOC_REF")).Trim(),
+        Convert.ToString(row("SER_DOC_REF")).Trim(),
+        Convert.ToString(row("NRO_DOC_REF")).Trim(),
+        Convert.ToString(row("ART_COD")).Trim(),
+        tipoOp, serieOp, numeroOp
+    })
+
+                                        Dim yaAgregada As Boolean = False
+                                        For Each fila As DataGridViewRow In FormMantGuiaAlmacen.dgvt_doc.Rows
+                                            If String.Equals(TryCast(fila.Tag, String), claveLinea,
+                         StringComparison.Ordinal) Then
+                                                yaAgregada = True
+                                                Exit For
+                                            End If
+                                        Next
+
+                                        If yaAgregada Then Continue For
+                                    End If
+
+                                    If Not esS23 Then
+                                        For l = 0 To FormMantGuiaAlmacen.dgvt_doc.Rows.Count - 1
+                                            If FormMantGuiaAlmacen.dgvt_doc.Rows(l).Cells("ART_COD").Value = IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")) Then
+                                                s += 1
+                                            End If
+                                        Next
+                                    End If
                                     If FormMantGuiaAlmacen.dgvt_doc.Rows.Count > 0 Then
                                         For j = 0 To FormMantGuiaAlmacen.dgvt_doc.Rows.Count - 1
                                             If FormMantGuiaAlmacen.dgvt_doc.Rows(j).Cells("NRO_DOC_REF1").Value = IIf(IsDBNull(row("NRO_DOC_REF")), "", row("NRO_DOC_REF")) Then
@@ -597,45 +633,48 @@ Public Class FormDocuRef
                                             End If
                                         Next
                                     End If
-                                    If s = 0 Then
-                                        If FormMantGuiaAlmacen.txtc_costo.TextLength = 0 Then
+                                    Dim indiceFilaAgregada As Integer = -1
+                                    If esS23 OrElse s = 0 Then
+                                        Dim guiaDestino = FormMantGuiaAlmacen
+                                        Dim centroGuia As String = guiaDestino.txtc_costo.Text
 
-                                            If Variable <> "1" Then
-                                                FormMantGuiaAlmacen.dgvt_doc.Rows.Add(FormMantGuiaAlmacen.txtt_doc.Text, FormMantGuiaAlmacen.cmb_serdoc.Text,
-                                                                                                         FormMantGuiaAlmacen.txtnumero.Text, IIf(IsDBNull(row("T_DOC_REF")), "", row("T_DOC_REF")), IIf(IsDBNull(row("SER_DOC_REF")), "", row("SER_DOC_REF")),
-                                                                                                        IIf(IsDBNull(row("NRO_DOC_REF")), "", row("NRO_DOC_REF")), FormMantGuiaAlmacen.txtproveedor.Text, IIf(IsDBNull(row("CANTIDAD")), "", row("CANTIDAD")), IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")),
-                                                                                                         IIf(IsDBNull(row("NOM_ART")), "", row("NOM_ART")), Nothing, IIf(IsDBNull(row("ACT_COD")), "", row("ACT_COD")), "", "", "", "+", IIf(IsDBNull(row("OBSERVA")), "", row("OBSERVA")), FormMantGuiaAlmacen.txtt_movinv.Text, "", "", "", "", "", "",
-                                                                                                         "", "", "", FormMantGuiaAlmacen.dtpfecha.Text, gsUser, IIf(IsDBNull(row("UNIDAD")), "", row("UNIDAD")), FormMantGuiaAlmacen.txtt_pago.Text, FormMantGuiaAlmacen.txtfor_ent.Text,
-                                                                                                         RTrim(Date.Now), "155729857-2-2022", FormMantGuiaAlmacen.txtc_costo.Text, "", "", FormMantGuiaAlmacen.txtdni.Text, "", "", "", "", "", "",
-                                                                                                         FormMantGuiaAlmacen.cmbestado.Text, "", IIf(IsDBNull(row("ART_ACT")), "", row("ART_ACT")))
-                                            Else
-                                                FormMantGuiaAlmacen.dgvt_doc.Rows.Add(FormMantGuiaAlmacen.txtt_doc.Text, FormMantGuiaAlmacen.cmb_serdoc.Text,
-                                                                                                         FormMantGuiaAlmacen.txtnumero.Text, IIf(IsDBNull(row("T_DOC_REF")), "", row("T_DOC_REF")), IIf(IsDBNull(row("SER_DOC_REF")), "", row("SER_DOC_REF")),
-                                                                                                         IIf(IsDBNull(row("NRO_DOC_REF")), "", row("NRO_DOC_REF")), FormMantGuiaAlmacen.txtproveedor.Text, IIf(IsDBNull(row("CANTIDAD")), "", row("CANTIDAD")), IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")),
-                                                                                                         IIf(IsDBNull(row("NOM_ART")), "", row("NOM_ART")), Nothing, IIf(IsDBNull(row("ACT_COD")), "", row("ACT_COD")), "", "", "", "+", IIf(IsDBNull(row("OBSERVA")), "", row("OBSERVA")), FormMantGuiaAlmacen.txtt_movinv.Text, "", "", "", "", "", "",
-                                                                                                         "", "", "", FormMantGuiaAlmacen.dtpfecha.Text, gsUser, IIf(IsDBNull(row("UNIDAD")), "", row("UNIDAD")), FormMantGuiaAlmacen.txtt_pago.Text, FormMantGuiaAlmacen.txtfor_ent.Text,
-                                                                                                         RTrim(Date.Now), "155729857-2-2022", FormMantGuiaAlmacen.txtc_costo.Text, "", "", FormMantGuiaAlmacen.txtdni.Text, "", "", "", "", "", "",
-                                                                                                         FormMantGuiaAlmacen.cmbestado.Text, "", IIf(IsDBNull(row("ART_ACT")), "", row("ART_ACT")))
-                                            End If
-                                        Else
-                                            If IIf(IsDBNull(row("CCO_COD")), "", row("CCO_COD")) = FormMantGuiaAlmacen.txtc_costo.Text Then
-                                                If Variable <> "1" Then
-                                                    FormMantGuiaAlmacen.dgvt_doc.Rows.Add(FormMantGuiaAlmacen.txtt_doc.Text, FormMantGuiaAlmacen.cmb_serdoc.Text,
-                                                                                                             FormMantGuiaAlmacen.txtnumero.Text, IIf(IsDBNull(row("T_DOC_REF")), "", row("T_DOC_REF")), IIf(IsDBNull(row("SER_DOC_REF")), "", row("SER_DOC_REF")),
-                                                                                                            IIf(IsDBNull(row("NRO_DOC_REF")), "", row("NRO_DOC_REF")), FormMantGuiaAlmacen.txtproveedor.Text, IIf(IsDBNull(row("CANTIDAD")), "", row("CANTIDAD")), IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")),
-                                                                                                             IIf(IsDBNull(row("NOM_ART")), "", row("NOM_ART")), Nothing, IIf(IsDBNull(row("ACT_COD")), "", row("ACT_COD")), "", "", "", "+", IIf(IsDBNull(row("OBSERVA")), "", row("OBSERVA")), FormMantGuiaAlmacen.txtt_movinv.Text, "", "", "", "", "", "",
-                                                                                                             "", "", "", FormMantGuiaAlmacen.dtpfecha.Text, gsUser, IIf(IsDBNull(row("UNIDAD")), "", row("UNIDAD")), FormMantGuiaAlmacen.txtt_pago.Text, FormMantGuiaAlmacen.txtfor_ent.Text,
-                                                                                                             RTrim(Date.Now), "155729857-2-2022", FormMantGuiaAlmacen.txtc_costo.Text, "", "", FormMantGuiaAlmacen.txtdni.Text, "", "", "", "", "", "",
-                                                                                                             FormMantGuiaAlmacen.cmbestado.Text, "", IIf(IsDBNull(row("ART_ACT")), "", row("ART_ACT")))
-                                                Else
-                                                    FormMantGuiaAlmacen.dgvt_doc.Rows.Add(FormMantGuiaAlmacen.txtt_doc.Text, FormMantGuiaAlmacen.cmb_serdoc.Text,
-                                                                                                             FormMantGuiaAlmacen.txtnumero.Text, IIf(IsDBNull(row("T_DOC_REF")), "", row("T_DOC_REF")), IIf(IsDBNull(row("SER_DOC_REF")), "", row("SER_DOC_REF")),
-                                                                                                             IIf(IsDBNull(row("NRO_DOC_REF")), "", row("NRO_DOC_REF")), FormMantGuiaAlmacen.txtproveedor.Text, IIf(IsDBNull(row("CANTIDAD")), "", row("CANTIDAD")), IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")),
-                                                                                                             IIf(IsDBNull(row("NOM_ART")), "", row("NOM_ART")), Nothing, IIf(IsDBNull(row("ACT_COD")), "", row("ACT_COD")), "", "", "", "+", IIf(IsDBNull(row("OBSERVA")), "", row("OBSERVA")), FormMantGuiaAlmacen.txtt_movinv.Text, "", "", "", "", "", "",
-                                                                                                             "", "", "", FormMantGuiaAlmacen.dtpfecha.Text, gsUser, IIf(IsDBNull(row("UNIDAD")), "", row("UNIDAD")), FormMantGuiaAlmacen.txtt_pago.Text, FormMantGuiaAlmacen.txtfor_ent.Text,
-                                                                                                             RTrim(Date.Now), "155729857-2-2022", FormMantGuiaAlmacen.txtc_costo.Text, "", "", FormMantGuiaAlmacen.txtdni.Text, "", "", "", "", "", "",
-                                                                                                             FormMantGuiaAlmacen.cmbestado.Text, "", IIf(IsDBNull(row("ART_ACT")), "", row("ART_ACT")))
-                                                End If
+                                        If centroGuia.Length = 0 OrElse
+        IIf(IsDBNull(row("CCO_COD")), "", row("CCO_COD")) = centroGuia Then
+
+                                            indiceFilaAgregada = guiaDestino.dgvt_doc.Rows.Add(
+            guiaDestino.txtt_doc.Text,
+            guiaDestino.cmb_serdoc.Text,
+            guiaDestino.txtnumero.Text,
+            IIf(IsDBNull(row("T_DOC_REF")), "", row("T_DOC_REF")),
+            IIf(IsDBNull(row("SER_DOC_REF")), "", row("SER_DOC_REF")),
+            IIf(IsDBNull(row("NRO_DOC_REF")), "", row("NRO_DOC_REF")),
+            guiaDestino.txtproveedor.Text,
+            IIf(IsDBNull(row("CANTIDAD")), "", row("CANTIDAD")),
+            IIf(IsDBNull(row("ART_COD")), "", row("ART_COD")),
+            IIf(IsDBNull(row("NOM_ART")), "", row("NOM_ART")),
+            Nothing,
+            IIf(IsDBNull(row("ACT_COD")), "", row("ACT_COD")),
+            "", "", "", "+",
+            IIf(IsDBNull(row("OBSERVA")), "", row("OBSERVA")),
+            guiaDestino.txtt_movinv.Text,
+            "", "", "", "", "", "", "", "", "",
+            guiaDestino.dtpfecha.Text,
+            gsUser,
+            IIf(IsDBNull(row("UNIDAD")), "", row("UNIDAD")),
+            guiaDestino.txtt_pago.Text,
+            guiaDestino.txtfor_ent.Text,
+            RTrim(Date.Now),
+            "155729857-2-2022",
+            centroGuia,
+            "", "",
+            guiaDestino.txtdni.Text,
+            "", "", "", "", "", "",
+            guiaDestino.cmbestado.Text,
+            "",
+            IIf(IsDBNull(row("ART_ACT")), "", row("ART_ACT")))
+
+                                            If esS23 Then
+                                                guiaDestino.dgvt_doc.Rows(indiceFilaAgregada).Tag = claveLinea
                                             End If
                                         End If
                                     End If
