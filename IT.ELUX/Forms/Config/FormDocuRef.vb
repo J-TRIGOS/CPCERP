@@ -595,8 +595,15 @@ Public Class FormDocuRef
                                         Dim serieOp As String = Convert.ToString(row("SER_DOC_REF1")).Trim()
                                         Dim numeroOp As String = Convert.ToString(row("NRO_DOC_REF1")).Trim()
 
-                                        If tipoOp <> "OPRD" OrElse serieOp & "-" & numeroOp <> numOpMarcada Then
-                                            Continue For
+                                        Dim tieneOp As Boolean = tipoOp = "OPRD" AndAlso serieOp <> "" AndAlso numeroOp <> ""
+
+                                        If numOpMarcada = "" Then
+                                            ' Una fila marcada sin OP no debe tomar el detalle de una OP.
+                                            If tipoOp = "OPRD" Then Continue For
+                                        Else
+                                            If Not tieneOp OrElse (serieOp & "-" & numeroOp) <> numOpMarcada Then
+                                                Continue For
+                                            End If
                                         End If
 
                                         claveLinea = String.Join("|", {
